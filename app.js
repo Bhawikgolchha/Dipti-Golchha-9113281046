@@ -22,7 +22,6 @@
   let namePopupHandled = false;
 
   const deck = $("deck"), controls = $("controls"), progress = $("progress");
-  const money = (n) => CONFIG.currency + Number(n || 0).toLocaleString("en-IN");
 
   /* ---------- seller / brand text from CONFIG ---------- */
   function applyConfig() {
@@ -154,26 +153,21 @@
     $("placeOrderBtn").disabled = cart.length === 0;
   }
 
-  function cartTotal() { return cart.reduce((s, c) => s + (byCode[c]?.price || 0), 0); }
-
   function renderCart() {
     const list = $("cartList");
     if (!cart.length) { list.innerHTML = '<p class="cart-empty">No rakhis added yet — swipe right on the ones you love.</p>'; }
     else {
       list.innerHTML = cart.map((c) => {
         const p = byCode[c];
-        const price = p.price ? money(p.price) : "—";
         return `<div class="cart-item">
           <img src="${p.file}" alt="">
-          <div class="ci-main"><div class="ci-name">${p.name}</div><div class="ci-code">Code #${p.code}</div></div>
-          <div class="ci-price">${price}</div>
+          <div class="ci-main"><div class="ci-code">Code #${p.code}</div></div>
           <button class="ci-rm" data-rm="${p.code}" aria-label="Remove">✕</button>
         </div>`;
       }).join("");
       list.querySelectorAll("[data-rm]").forEach((b) =>
         b.addEventListener("click", () => removeFromCart(Number(b.dataset.rm))));
     }
-    $("cartTotal").textContent = money(cartTotal());
   }
 
   /* ---------- modals ---------- */
@@ -198,30 +192,25 @@
 
   function buildOrder(name, phone) {
     const items = cart.map((c) => byCode[c]).filter(Boolean);
-    const pad = (s, n) => (s + " ".repeat(n)).slice(0, n);
-    const lines = items.map((p) =>
-      `#${pad(String(p.code), 3)} ${pad(p.name, 34)} ${p.price ? money(p.price) : "price TBD"}`);
-    const total = items.reduce((s, p) => s + (p.price || 0), 0);
+    const codes = items.map((p) => p.code);
     const msg =
-`New Rakhi Order
+`New Rakhi Quote Request
 
 Name:  ${name}
 Phone: ${phone}
 Date:  ${new Date().toLocaleString("en-IN")}
 
-Items (${items.length}):
-Code  Rakhi                              Price
-${lines.join("\n")}
-------------------------------------------------
-Total: ${money(total)}
+Rakhi codes (${codes.length}):
+${codes.join(", ")}
 
 Sold by: ${CONFIG.seller.name}
 ${CONFIG.seller.address}
 Phone: ${CONFIG.seller.phone}`;
-    return { msg, total, count: items.length };
+    return { msg, count: items.length };
   }
 
-  async function sendOrder() {
+  // Send the picks straight to Dipti's WhatsApp (CONFIG.seller.whatsapp) — no backend.
+  function sendOrder() {
     const name = ($("coName").value || customer.name || "").trim();
     const phone = $("coPhone").value.trim();
     const err = $("coErr");
@@ -232,38 +221,13 @@ Phone: ${CONFIG.seller.phone}`;
 
     customer.name = name; localStorage.setItem("rakhi_name", name);
     const { msg } = buildOrder(name, phone);
-    const btn = $("sendOrderBtn");
-    btn.disabled = true; btn.textContent = "Sending…";
+    const wa = "https://wa.me/" + CONFIG.seller.whatsapp + "?text=" + encodeURIComponent(msg);
+    window.open(wa, "_blank", "noopener");   // opens WhatsApp with name, phone, codes prefilled
 
-    const done = (ok, note) => {
-      btn.disabled = false; btn.textContent = "Send Order";
-      if (!ok) return fail(note || "Could not send — please WhatsApp us instead.");
-      hide("checkoutModal"); hide("cartModal");
-      cart.length = 0; renderCart(); updateUI();
-      $("thankMsg").textContent = note || "Dipti will reach out to confirm your order.";
-      show("thankyou");
-    };
-
-    if (!CONFIG.web3formsKey || CONFIG.web3formsKey.indexOf("YOUR_") === 0) {
-      console.log("[DEMO — no Web3Forms key set]\n" + msg);
-      return done(true, "Demo mode: add your Web3Forms key in products.js to email real orders.");
-    }
-    try {
-      const r = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: CONFIG.web3formsKey,
-          subject: `New Rakhi Order — ${name}`,
-          from_name: CONFIG.brand,
-          name, phone, message: msg,
-        }),
-      });
-      const j = await r.json();
-      done(!!j.success, j.success ? "" : "Could not send — please WhatsApp us instead.");
-    } catch (e) {
-      done(false, "Network error — please WhatsApp us instead.");
-    }
+    hide("checkoutModal"); hide("cartModal");
+    cart.length = 0; renderCart(); updateUI();
+    $("thankMsg").textContent = "Your picks are ready in WhatsApp — just hit send to reach Dipti.";
+    show("thankyou");
   }
 
   /* ---------- name popup ---------- */

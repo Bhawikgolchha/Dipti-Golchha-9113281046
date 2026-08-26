@@ -7,7 +7,6 @@
    ============================================================ */
 
 const CONFIG = {
-  web3formsKey: "YOUR_ACCESS_KEY_HERE",      // <-- paste Web3Forms access key here
   brand: "Dipti's Rakhis",
   currency: "₹",
   namePopupDelayMs: 60000,
@@ -138,4 +137,16 @@ const PRODUCTS = [
   { code: 2107, category: "rakhi", name: "Rakhi 2107", file: "assets/2107.jpg", price: 0 },
   { code: 2108, category: "rakhi", name: "Rakhi 2108", file: "assets/2108.jpg", price: 0 },
   { code: 2109, category: "rakhi", name: "Rakhi 2109", file: "assets/2109.jpg", price: 0 },
+  { code: 2110, category: "rakhi", name: "Rakhi 2110", file: "assets/2110.jpg", price: 0 },
+  { code: 2111, category: "rakhi", name: "Rakhi 2111", file: "assets/2111.jpg", price: 0 },
+  { code: 2113, category: "rakhi", name: "Rakhi 2113", file: "assets/2113.jpg", price: 0 },
+  { code: 2114, category: "rakhi", name: "Rakhi 2114", file: "assets/2114.jpg", price: 0 },
+  { code: 2115, category: "rakhi", name: "Rakhi 2115", file: "assets/2115.jpg", price: 0 },
+  { code: 2116, category: "rakhi", name: "Rakhi 2116", file: "assets/2116.jpg", price: 0 },
+  { code: 2117, category: "rakhi", name: "Rakhi 2117", file: "assets/2117.jpg", price: 0 },
+  { code: 2118, category: "rakhi", name: "Rakhi 2118", file: "assets/2118.jpg", price: 0 },
+  { code: 2119, category: "rakhi", name: "Rakhi 2119", file: "assets/2119.jpg", price: 0 },
+  { code: 2120, category: "rakhi", name: "Rakhi 2120", file: "assets/2120.jpg", price: 0 },
+  { code: 2121, category: "rakhi", name: "Rakhi 2121", file: "assets/2121.jpg", price: 0 },
+  { code: 2122, category: "rakhi", name: "Rakhi 2122", file: "assets/2122.jpg", price: 0 },
 ];
